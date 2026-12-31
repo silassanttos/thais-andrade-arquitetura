@@ -2,6 +2,9 @@
 import { api } from './db.js';
 
 let projetosCache = [];
+let formulariosAdminCache = [];
+let projetosAdminCache = [];
+let fundoAdminCache = [];
 let fundoTimer = null;
 
 function esconderTudo() {
@@ -22,6 +25,14 @@ function showAlert(id, msg, type = 'success') {
     setTimeout(() => el.classList.remove('show'), 5000);
 }
 
+function escapeAttr(val = '') {
+    return String(val)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+}
+
 function verificarRota() {
     const hash = window.location.hash || '';
     if (hash === '#admin') abrirAreaAdmin();
@@ -38,7 +49,7 @@ async function carregarFundoHero() {
         : [{ imagem_url: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80' }];
 
     camadasEl.innerHTML = fotos
-        .map((f, i) => `<div class="hero-bg ${i === 0 ? 'active' : ''}" style="background-image:url('${f.imagem_url}')"></div>`)
+        .map((f, i) => `<div class="hero-bg ${i === 0 ? 'active' : ''}" style="background-image:url('${escapeAttr(f.imagem_url)}')"></div>`)
         .join('');
 
     if (fundoTimer) clearInterval(fundoTimer);
@@ -66,11 +77,11 @@ async function carregarProjetosPublico() {
     container.innerHTML = data
         .map((p, idx) => `
             <article class="card" data-proj-idx="${idx}">
-                <img src="${p.imagem_url}" alt="${p.titulo}" loading="lazy">
+                <img src="${escapeAttr(p.imagem_url)}" alt="${escapeAttr(p.titulo)}" loading="lazy">
                 <div class="card-body">
-                    <div class="card-meta">${p.categoria}${p.ano ? ' • ' + p.ano : ''}</div>
-                    <h3>${p.titulo}</h3>
-                    <p>${p.descricao || ''}</p>
+                    <div class="card-meta">${escapeAttr(p.categoria)}${p.ano ? ' • ' + p.ano : ''}</div>
+                    <h3>${escapeAttr(p.titulo)}</h3>
+                    <p>${escapeAttr(p.descricao || '')}</p>
                     <span class="card-link">Ver detalhes →</span>
                 </div>
             </article>
@@ -84,7 +95,7 @@ function abrirModalProjeto(idx) {
     document.getElementById('modal-img').src = p.imagem_url;
     document.getElementById('modal-meta').textContent = `${p.categoria}${p.ano ? ' • ' + p.ano : ''}`;
     document.getElementById('modal-titulo').textContent = p.titulo;
-    document.getElementById('modal-conteudo').innerHTML = p.conteudo_html || `<p>${p.descricao || ''}</p>`;
+    document.getElementById('modal-conteudo').innerHTML = p.conteudo_html || `<p>${escapeAttr(p.descricao || '')}</p>`;
     document.getElementById('modal-projeto').classList.remove('hidden');
 }
 
@@ -123,14 +134,14 @@ async function abrirFormularioCliente(codigo) {
         .map((q, i) => {
             if (q.tipo === 'arquivo') {
                 return `<div class="form-group">
-                    <label>${i + 1}. ${q.texto}</label>
-                    <input type="file" accept="image/*,.pdf" data-perg="${q.texto}" data-tipo="arquivo">
+                    <label>${i + 1}. ${escapeAttr(q.texto)}</label>
+                    <input type="file" accept="image/*,.pdf" data-perg="${escapeAttr(q.texto)}" data-tipo="arquivo">
                 </div>`;
             }
             if (q.tipo === 'paragrafo') {
-                return `<div class="form-group"><label>${i + 1}. ${q.texto}</label><textarea data-perg="${q.texto}" required></textarea></div>`;
+                return `<div class="form-group"><label>${i + 1}. ${escapeAttr(q.texto)}</label><textarea data-perg="${escapeAttr(q.texto)}" required></textarea></div>`;
             }
-            return `<div class="form-group"><label>${i + 1}. ${q.texto}</label><input type="text" data-perg="${q.texto}" required></div>`;
+            return `<div class="form-group"><label>${i + 1}. ${escapeAttr(q.texto)}</label><input type="text" data-perg="${escapeAttr(q.texto)}" required></div>`;
         })
         .join('');
 
@@ -155,7 +166,7 @@ function adicionarLinhaPergunta(texto = '', tipo = 'texto_curto') {
     const div = document.createElement('div');
     div.className = 'pergunta-builder-row';
     div.innerHTML = `
-        <input type="text" class="b-texto" value="${texto}" placeholder="Digite a pergunta..." style="flex:1; min-width:200px;" required>
+        <input type="text" class="b-texto" value="${escapeAttr(texto)}" placeholder="Digite a pergunta..." style="flex:1; min-width:200px;" required>
         <select class="b-tipo" style="width:170px;">
             <option value="texto_curto" ${tipo === 'texto_curto' ? 'selected' : ''}>Resposta curta</option>
             <option value="paragrafo" ${tipo === 'paragrafo' ? 'selected' : ''}>Texto longo</option>
@@ -171,11 +182,310 @@ function renderizarValorResposta(v) {
     if (v && typeof v === 'object' && v.arquivo_url) {
         const ehImagem = /\.(jpe?g|png|webp|gif)$/i.test(v.nome_arquivo || v.arquivo_url);
         return `<div>
-            <a href="${v.arquivo_url}" target="_blank" rel="noopener">Abrir arquivo: ${v.nome_arquivo || 'anexo'}</a>
-            ${ehImagem ? `<img src="${v.arquivo_url}" class="resp-foto-preview" alt="Foto enviada pelo cliente">` : ''}
+            <a href="${escapeAttr(v.arquivo_url)}" target="_blank" rel="noopener">Abrir arquivo: ${escapeAttr(v.nome_arquivo || 'anexo')}</a>
+            ${ehImagem ? `<img src="${escapeAttr(v.arquivo_url)}" class="resp-foto-preview" alt="Foto enviada pelo cliente">` : ''}
         </div>`;
     }
-    return `<span>${v ?? '-'}</span>`;
+    return `<span>${escapeAttr(v ?? '-')}</span>`;
+}
+
+function renderizarEditorInline(targetId) {
+    return `
+        <div class="editor-toolbar" data-edit-toolbar="${targetId}">
+            <button type="button" data-cmd="bold"><b>Negrito</b></button>
+            <button type="button" data-cmd="italic"><i>Itálico</i></button>
+            <button type="button" data-cmd="underline"><u>Sublinhado</u></button>
+            <button type="button" data-cmd="formatBlock" data-val="h3">Título</button>
+            <button type="button" data-cmd="insertUnorderedList">• Lista</button>
+        </div>
+        <div id="${targetId}" class="edit-editor-area" contenteditable="true"></div>
+    `;
+}
+
+function renderizarFormulariosAdmin(forms) {
+    const container = document.getElementById('lista-formularios-admin');
+    if (!forms || !forms.length) {
+        container.innerHTML = '<p style="color:var(--muted);">Nenhum link criado ainda.</p>';
+        return;
+    }
+
+    container.innerHTML = forms
+        .map((f) => {
+            const link = window.location.origin + window.location.pathname + '#f=' + f.codigo_link;
+            const resp = f.respostas_formulario && f.respostas_formulario[0] ? f.respostas_formulario[0].respostas : null;
+            const perguntasResumo = (f.perguntas || [])
+                .map((q) => `<li>${escapeAttr(q.texto)} <span class="badge">${escapeAttr(q.tipo)}</span></li>`)
+                .join('');
+
+            return `
+            <div class="admin-item" data-item-id="${f.id}">
+                <div class="admin-item-header">
+                    <div>
+                        <strong>${escapeAttr(f.nome_cliente)}</strong>
+                        <span class="badge ${f.status === 'respondido' ? 'badge-ok' : 'badge-pendente'}" style="margin-left:6px;">
+                            ${f.status === 'respondido' ? 'Respondido' : 'Aguardando cliente'}
+                        </span>
+                    </div>
+                    <div class="admin-actions">
+                        <button class="btn btn-outline btn-small" data-copy-link="${escapeAttr(link)}">Copiar Link</button>
+                        <button class="btn btn-outline btn-small" data-edit-open="formularios_cliente" data-id="${f.id}">Editar</button>
+                        <button class="btn btn-danger" data-del-tabela="formularios_cliente" data-del-id="${f.id}">Excluir</button>
+                    </div>
+                </div>
+                <p style="font-size:0.86rem; color:var(--muted); margin-bottom:8px;">${escapeAttr(f.titulo)}</p>
+                ${perguntasResumo ? `<ul style="margin:0 0 10px 18px; font-size:0.86rem; color:var(--muted);">${perguntasResumo}</ul>` : ''}
+                ${resp ? `<div style="background:var(--bg); padding:12px; border-radius:6px; font-size:0.9rem;">
+                    ${Object.entries(resp).map(([k, v]) => `<div style="margin-bottom:8px;"><strong>${escapeAttr(k)}:</strong> ${renderizarValorResposta(v)}</div>`).join('')}
+                </div>` : ''}
+                <div class="edit-panel hidden" data-edit-panel="formularios_cliente-${f.id}"></div>
+            </div>`;
+        })
+        .join('');
+}
+
+function renderizarProjetosAdmin(projs) {
+    const container = document.getElementById('lista-projetos-admin');
+    if (!projs || !projs.length) {
+        container.innerHTML = '<p style="color:var(--muted);">Nenhum projeto cadastrado.</p>';
+        return;
+    }
+
+    container.innerHTML = projs
+        .map((p) => `
+            <div class="admin-item" data-item-id="${p.id}">
+                <div class="admin-item-header">
+                    <div><strong>${escapeAttr(p.titulo)}</strong> <span class="badge">${escapeAttr(p.categoria)}</span>${p.ano ? ` <span class="badge">${p.ano}</span>` : ''}</div>
+                    <div class="admin-actions">
+                        <button class="btn btn-outline btn-small" data-edit-open="projetos" data-id="${p.id}">Editar</button>
+                        <button class="btn btn-danger" data-del-tabela="projetos" data-del-id="${p.id}">Excluir</button>
+                    </div>
+                </div>
+                <p style="font-size:0.88rem; color:var(--muted);">${escapeAttr(p.descricao || '')}</p>
+                <div class="edit-panel hidden" data-edit-panel="projetos-${p.id}"></div>
+            </div>
+        `)
+        .join('');
+}
+
+function renderizarFundoAdmin(fundos) {
+    const container = document.getElementById('lista-fundo-admin');
+    if (!fundos || !fundos.length) {
+        container.innerHTML = '<p style="color:var(--muted);">Nenhuma foto cadastrada no fundo.</p>';
+        return;
+    }
+
+    container.innerHTML = fundos
+        .map((f) => `
+            <div class="admin-item" data-item-id="${f.id}">
+                <div class="admin-item-header">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <img src="${escapeAttr(f.imagem_url)}" alt="" style="width:84px; height:52px; object-fit:cover; border-radius:6px;">
+                        <div>
+                            <strong>#${f.ordem}</strong> ${escapeAttr(f.titulo || 'Foto de fundo')}
+                            <span class="badge ${f.ativo ? 'badge-ok' : 'badge-pendente'}" style="margin-left:6px;">${f.ativo ? 'Ativa' : 'Pausada'}</span>
+                        </div>
+                    </div>
+                    <div class="admin-actions">
+                        <button class="btn btn-outline btn-small" data-edit-open="fundo_hero" data-id="${f.id}">Editar</button>
+                        <button class="btn btn-danger" data-del-tabela="fundo_hero" data-del-id="${f.id}">Excluir</button>
+                    </div>
+                </div>
+                <div class="edit-panel hidden" data-edit-panel="fundo_hero-${f.id}"></div>
+            </div>
+        `)
+        .join('');
+}
+
+function abrirFormularioEdicao(tabela, id) {
+    const panel = document.querySelector(`[data-edit-panel="${tabela}-${id}"]`);
+    if (!panel) return;
+
+    if (!panel.classList.contains('hidden')) {
+        panel.classList.add('hidden');
+        panel.innerHTML = '';
+        return;
+    }
+
+    if (tabela === 'projetos') {
+        const p = projetosAdminCache.find((item) => item.id === id);
+        if (!p) return;
+        const editorId = `edit-proj-editor-${id}`;
+        panel.innerHTML = `
+            <div class="form-group">
+                <label>Título</label>
+                <input type="text" class="e-proj-titulo" value="${escapeAttr(p.titulo)}" required>
+            </div>
+            <div class="edit-grid-2">
+                <div class="form-group">
+                    <label>Categoria</label>
+                    <select class="e-proj-cat">
+                        <option ${p.categoria === 'Residencial' ? 'selected' : ''}>Residencial</option>
+                        <option ${p.categoria === 'Interiores' ? 'selected' : ''}>Interiores</option>
+                        <option ${p.categoria === 'Comercial' ? 'selected' : ''}>Comercial</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Ano</label>
+                    <input type="number" class="e-proj-ano" value="${escapeAttr(p.ano ?? '')}">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>URL da foto principal</label>
+                <input type="url" class="e-proj-img" value="${escapeAttr(p.imagem_url)}" required>
+            </div>
+            <div class="form-group">
+                <label>Resumo curto</label>
+                <input type="text" class="e-proj-desc" value="${escapeAttr(p.descricao || '')}">
+            </div>
+            <div class="form-group">
+                <label>Texto completo (estilo Word)</label>
+                ${renderizarEditorInline(editorId)}
+            </div>
+            <div class="admin-actions">
+                <button type="button" class="btn btn-small" data-save-edit="projetos" data-id="${id}">Salvar Alterações</button>
+                <button type="button" class="btn btn-outline btn-small" data-cancel-edit="${tabela}-${id}">Cancelar</button>
+            </div>
+        `;
+        document.getElementById(editorId).innerHTML = p.conteudo_html || '';
+        panel.classList.remove('hidden');
+        return;
+    }
+
+    if (tabela === 'fundo_hero') {
+        const f = fundoAdminCache.find((item) => item.id === id);
+        if (!f) return;
+        panel.innerHTML = `
+            <div class="edit-grid-2">
+                <div class="form-group">
+                    <label>Descrição curta</label>
+                    <input type="text" class="e-fundo-titulo" value="${escapeAttr(f.titulo || '')}">
+                </div>
+                <div class="form-group">
+                    <label>Ordem</label>
+                    <input type="number" class="e-fundo-ordem" value="${f.ordem ?? 1}">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>URL da foto</label>
+                <input type="url" class="e-fundo-img" value="${escapeAttr(f.imagem_url)}" required>
+            </div>
+            <div class="form-group">
+                <label>Status no fundo rotativo</label>
+                <select class="e-fundo-ativo">
+                    <option value="true" ${f.ativo ? 'selected' : ''}>Ativa (aparece no site)</option>
+                    <option value="false" ${!f.ativo ? 'selected' : ''}>Pausada (oculta do site)</option>
+                </select>
+            </div>
+            <div class="admin-actions">
+                <button type="button" class="btn btn-small" data-save-edit="fundo_hero" data-id="${id}">Salvar Alterações</button>
+                <button type="button" class="btn btn-outline btn-small" data-cancel-edit="${tabela}-${id}">Cancelar</button>
+            </div>
+        `;
+        panel.classList.remove('hidden');
+        return;
+    }
+
+    if (tabela === 'formularios_cliente') {
+        const f = formulariosAdminCache.find((item) => item.id === id);
+        if (!f) return;
+        const linhas = (f.perguntas || [])
+            .map((q) => `
+                <div class="pergunta-builder-row e-perg-row">
+                    <input type="text" class="e-b-texto" value="${escapeAttr(q.texto)}" style="flex:1; min-width:200px;" required>
+                    <select class="e-b-tipo" style="width:170px;">
+                        <option value="texto_curto" ${q.tipo === 'texto_curto' ? 'selected' : ''}>Resposta curta</option>
+                        <option value="paragrafo" ${q.tipo === 'paragrafo' ? 'selected' : ''}>Texto longo</option>
+                        <option value="arquivo" ${q.tipo === 'arquivo' ? 'selected' : ''}>Foto / Arquivo</option>
+                    </select>
+                    <button type="button" class="btn btn-danger e-rem-perg">Remover</button>
+                </div>
+            `)
+            .join('');
+
+        panel.innerHTML = `
+            <div class="form-group">
+                <label>Nome do cliente</label>
+                <input type="text" class="e-cli-nome" value="${escapeAttr(f.nome_cliente)}" required>
+            </div>
+            <div class="form-group">
+                <label>Título do questionário</label>
+                <input type="text" class="e-cli-titulo" value="${escapeAttr(f.titulo)}" required>
+            </div>
+            <div class="form-group">
+                <label>Recado para o cliente</label>
+                <input type="text" class="e-cli-desc" value="${escapeAttr(f.descricao || '')}">
+            </div>
+            <div class="form-group">
+                <label>Status</label>
+                <select class="e-cli-status">
+                    <option value="pendente" ${f.status === 'pendente' ? 'selected' : ''}>Aguardando cliente</option>
+                    <option value="respondido" ${f.status === 'respondido' ? 'selected' : ''}>Respondido</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Perguntas</label>
+                <div class="e-perg-lista">${linhas}</div>
+                <button type="button" class="btn btn-outline btn-small e-add-perg" style="margin-top:8px;">+ Adicionar pergunta</button>
+            </div>
+            <div class="admin-actions">
+                <button type="button" class="btn btn-small" data-save-edit="formularios_cliente" data-id="${id}">Salvar Alterações</button>
+                <button type="button" class="btn btn-outline btn-small" data-cancel-edit="${tabela}-${id}">Cancelar</button>
+            </div>
+        `;
+        panel.classList.remove('hidden');
+    }
+}
+
+async function salvarEdicao(tabela, id) {
+    const panel = document.querySelector(`[data-edit-panel="${tabela}-${id}"]`);
+    if (!panel) return;
+
+    if (tabela === 'projetos') {
+        const titulo = panel.querySelector('.e-proj-titulo').value.trim();
+        const categoria = panel.querySelector('.e-proj-cat').value;
+        const ano = parseInt(panel.querySelector('.e-proj-ano').value, 10) || null;
+        const imagem_url = panel.querySelector('.e-proj-img').value.trim();
+        const descricao = panel.querySelector('.e-proj-desc').value.trim();
+        const conteudo_html = document.getElementById(`edit-proj-editor-${id}`)?.innerHTML.trim() || '';
+        const { error } = await api.projetos.atualizar(id, { titulo, categoria, ano, imagem_url, descricao, conteudo_html });
+        if (error) return alert('Erro ao atualizar projeto: ' + error.message);
+        alert('Projeto atualizado!');
+        await carregarDadosAdmin();
+        await carregarProjetosPublico();
+        return;
+    }
+
+    if (tabela === 'fundo_hero') {
+        const titulo = panel.querySelector('.e-fundo-titulo').value.trim() || null;
+        const ordem = parseInt(panel.querySelector('.e-fundo-ordem').value, 10) || 1;
+        const imagem_url = panel.querySelector('.e-fundo-img').value.trim();
+        const ativo = panel.querySelector('.e-fundo-ativo').value === 'true';
+        const { error } = await api.fundoHero.atualizar(id, { titulo, ordem, imagem_url, ativo });
+        if (error) return alert('Erro ao atualizar foto: ' + error.message);
+        alert('Foto do fundo atualizada!');
+        await carregarDadosAdmin();
+        await carregarFundoHero();
+        return;
+    }
+
+    if (tabela === 'formularios_cliente') {
+        const nome_cliente = panel.querySelector('.e-cli-nome').value.trim();
+        const titulo = panel.querySelector('.e-cli-titulo').value.trim();
+        const descricao = panel.querySelector('.e-cli-desc').value.trim();
+        const status = panel.querySelector('.e-cli-status').value;
+        const perguntas = [];
+        panel.querySelectorAll('.e-perg-row').forEach((row) => {
+            const texto = row.querySelector('.e-b-texto').value.trim();
+            const tipo = row.querySelector('.e-b-tipo').value;
+            if (texto) perguntas.push({ texto, tipo });
+        });
+        if (!perguntas.length) return alert('Mantenha pelo menos uma pergunta.');
+
+        const { error } = await api.formularios.atualizar(id, { nome_cliente, titulo, descricao, status, perguntas });
+        if (error) return alert('Erro ao atualizar questionário: ' + error.message);
+        alert('Questionário atualizado!');
+        await carregarDadosAdmin();
+    }
 }
 
 async function deletarItem(tabela, id) {
@@ -190,68 +500,30 @@ async function deletarItem(tabela, id) {
 }
 
 async function carregarDadosAdmin() {
-    const { data: forms } = await api.formularios.listarComRespostas();
-    document.getElementById('lista-formularios-admin').innerHTML = forms && forms.length
-        ? forms
-            .map((f) => {
-                const link = window.location.origin + window.location.pathname + '#f=' + f.codigo_link;
-                const resp = f.respostas_formulario && f.respostas_formulario[0] ? f.respostas_formulario[0].respostas : null;
-                return `
-                <div class="admin-item">
-                    <div class="admin-item-header">
-                        <div>
-                            <strong>${f.nome_cliente}</strong>
-                            <span class="badge ${f.status === 'respondido' ? 'badge-ok' : 'badge-pendente'}" style="margin-left:6px;">
-                                ${f.status === 'respondido' ? 'Respondido' : 'Aguardando cliente'}
-                            </span>
-                        </div>
-                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                            <button class="btn btn-outline btn-small" data-copy-link="${link}">Copiar Link</button>
-                            <button class="btn btn-danger" data-del-tabela="formularios_cliente" data-del-id="${f.id}">Excluir</button>
-                        </div>
-                    </div>
-                    <p style="font-size:0.86rem; color:var(--muted); margin-bottom:8px;">${f.titulo}</p>
-                    ${resp ? `<div style="background:var(--bg); padding:12px; border-radius:6px; font-size:0.9rem;">
-                        ${Object.entries(resp).map(([k, v]) => `<div style="margin-bottom:8px;"><strong>${k}:</strong> ${renderizarValorResposta(v)}</div>`).join('')}
-                    </div>` : ''}
-                </div>`;
-            })
-            .join('')
-        : '<p style="color:var(--muted);">Nenhum link criado ainda.</p>';
+    const [{ data: forms }, { data: projs }, { data: fundos }, { data: msgs }] = await Promise.all([
+        api.formularios.listarComRespostas(),
+        api.projetos.listar(),
+        api.fundoHero.listarTodos(),
+        api.mensagens.listar(),
+    ]);
 
-    const { data: projs } = await api.projetos.listar();
-    document.getElementById('lista-projetos-admin').innerHTML = (projs || [])
-        .map((p) => `
-            <div class="admin-item" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                <div><strong>${p.titulo}</strong> <span class="badge">${p.categoria}</span></div>
-                <button class="btn btn-danger" data-del-tabela="projetos" data-del-id="${p.id}">Excluir</button>
-            </div>
-        `)
-        .join('');
+    formulariosAdminCache = forms || [];
+    projetosAdminCache = projs || [];
+    fundoAdminCache = fundos || [];
 
-    const { data: fundos } = await api.fundoHero.listarTodos();
-    document.getElementById('lista-fundo-admin').innerHTML = (fundos || [])
-        .map((f) => `
-            <div class="admin-item" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
-                <div style="display:flex; align-items:center; gap:12px;">
-                    <img src="${f.imagem_url}" alt="" style="width:84px; height:52px; object-fit:cover; border-radius:6px;">
-                    <div><strong>#${f.ordem}</strong> ${f.titulo || 'Foto de fundo'}</div>
-                </div>
-                <button class="btn btn-danger" data-del-tabela="fundo_hero" data-del-id="${f.id}">Excluir</button>
-            </div>
-        `)
-        .join('');
+    renderizarFormulariosAdmin(formulariosAdminCache);
+    renderizarProjetosAdmin(projetosAdminCache);
+    renderizarFundoAdmin(fundoAdminCache);
 
-    const { data: msgs } = await api.mensagens.listar();
     document.getElementById('lista-mensagens-admin').innerHTML = msgs && msgs.length
         ? msgs
             .map((m) => `
                 <div class="admin-item">
                     <div class="admin-item-header">
-                        <strong>${m.nome} — <span style="color:var(--muted); font-weight:400;">${m.whatsapp_ou_email}</span></strong>
+                        <strong>${escapeAttr(m.nome)} — <span style="color:var(--muted); font-weight:400;">${escapeAttr(m.whatsapp_ou_email)}</span></strong>
                         <span class="badge">${new Date(m.criado_em).toLocaleDateString('pt-BR')}</span>
                     </div>
-                    <p style="font-size:0.92rem; margin-bottom:10px;">${m.mensagem}</p>
+                    <p style="font-size:0.92rem; margin-bottom:10px;">${escapeAttr(m.mensagem)}</p>
                     <button class="btn btn-danger" data-del-tabela="mensagens_contato" data-del-id="${m.id}">Excluir</button>
                 </div>
             `)
@@ -295,7 +567,7 @@ function registrarEventos() {
 
     document.getElementById('btn-add-pergunta').addEventListener('click', () => adicionarLinhaPergunta());
 
-    document.querySelectorAll('.editor-toolbar button[data-cmd]').forEach((btn) => {
+    document.querySelectorAll('#form-novo-projeto .editor-toolbar button[data-cmd]').forEach((btn) => {
         btn.addEventListener('click', () => {
             document.execCommand(btn.dataset.cmd, false, btn.dataset.val || null);
             document.getElementById('proj-editor').focus();
@@ -303,12 +575,67 @@ function registrarEventos() {
     });
 
     document.getElementById('painel-admin').addEventListener('click', (e) => {
+        const toolbarBtn = e.target.closest('[data-edit-toolbar] button[data-cmd]');
+        if (toolbarBtn) {
+            const targetId = toolbarBtn.closest('[data-edit-toolbar]').dataset.editToolbar;
+            document.execCommand(toolbarBtn.dataset.cmd, false, toolbarBtn.dataset.val || null);
+            document.getElementById(targetId)?.focus();
+            return;
+        }
+
+        const addPergBtn = e.target.closest('.e-add-perg');
+        if (addPergBtn) {
+            const lista = addPergBtn.previousElementSibling;
+            const row = document.createElement('div');
+            row.className = 'pergunta-builder-row e-perg-row';
+            row.innerHTML = `
+                <input type="text" class="e-b-texto" placeholder="Digite a pergunta..." style="flex:1; min-width:200px;" required>
+                <select class="e-b-tipo" style="width:170px;">
+                    <option value="texto_curto">Resposta curta</option>
+                    <option value="paragrafo">Texto longo</option>
+                    <option value="arquivo">Foto / Arquivo</option>
+                </select>
+                <button type="button" class="btn btn-danger e-rem-perg">Remover</button>
+            `;
+            lista.appendChild(row);
+            return;
+        }
+
+        const remPergBtn = e.target.closest('.e-rem-perg');
+        if (remPergBtn) {
+            remPergBtn.closest('.e-perg-row')?.remove();
+            return;
+        }
+
+        const cancelBtn = e.target.closest('[data-cancel-edit]');
+        if (cancelBtn) {
+            const panel = document.querySelector(`[data-edit-panel="${cancelBtn.dataset.cancelEdit}"]`);
+            if (panel) {
+                panel.classList.add('hidden');
+                panel.innerHTML = '';
+            }
+            return;
+        }
+
+        const saveBtn = e.target.closest('[data-save-edit]');
+        if (saveBtn) {
+            salvarEdicao(saveBtn.dataset.saveEdit, Number(saveBtn.dataset.id));
+            return;
+        }
+
+        const editOpenBtn = e.target.closest('[data-edit-open]');
+        if (editOpenBtn) {
+            abrirFormularioEdicao(editOpenBtn.dataset.editOpen, Number(editOpenBtn.dataset.id));
+            return;
+        }
+
         const copyBtn = e.target.closest('[data-copy-link]');
         if (copyBtn) {
             navigator.clipboard?.writeText(copyBtn.dataset.copyLink);
             alert('Link copiado!');
             return;
         }
+
         const delBtn = e.target.closest('[data-del-tabela]');
         if (delBtn) {
             deletarItem(delBtn.dataset.delTabela, Number(delBtn.dataset.delId));

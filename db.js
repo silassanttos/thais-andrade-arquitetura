@@ -13,12 +13,14 @@ export const api = {
     projetos: {
         listar: () => client.from('projetos').select('*').order('criado_em', { ascending: false }),
         criar: (payload) => client.from('projetos').insert([payload]),
+        atualizar: (id, payload) => client.from('projetos').update(payload).eq('id', id),
         excluir: (id) => client.from('projetos').delete().eq('id', id),
     },
     fundoHero: {
         listarAtivos: () => client.from('fundo_hero').select('*').eq('ativo', true).order('ordem'),
         listarTodos: () => client.from('fundo_hero').select('*').order('ordem'),
         criar: (payload) => client.from('fundo_hero').insert([payload]),
+        atualizar: (id, payload) => client.from('fundo_hero').update(payload).eq('id', id),
         excluir: (id) => client.from('fundo_hero').delete().eq('id', id),
     },
     formularios: {
@@ -27,6 +29,7 @@ export const api = {
         listarComRespostas: () =>
             client.from('formularios_cliente').select('*, respostas_formulario(*)').order('criado_em', { ascending: false }),
         criar: (payload) => client.from('formularios_cliente').insert([payload]),
+        atualizar: (id, payload) => client.from('formularios_cliente').update(payload).eq('id', id),
         enviarResposta: (formularioId, respostas) =>
             client.from('respostas_formulario').insert([{ formulario_id: formularioId, respostas }]),
         excluir: (id) => client.from('formularios_cliente').delete().eq('id', id),

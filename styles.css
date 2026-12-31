@@ -284,3 +284,28 @@ footer { border-top: 1px solid var(--border); padding: 32px 20px; text-align: ce
     .btn { width: 100%; }
     .hero-actions { flex-direction: column; }
 }
+
+
+
+/* Edição no painel admin */
+.admin-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.edit-panel {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--border);
+}
+.edit-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+}
+.edit-editor-area {
+    min-height: 130px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 0 0 6px 6px;
+    background: #fff;
+    outline: none;
+    font-size: 0.94rem;
+    line-height: 1.55;
+}
