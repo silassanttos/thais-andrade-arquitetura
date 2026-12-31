@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thais Andrade — Arquitetura e Interiores | Poá - SP</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --bg: #f8f6f2;
+            --surface: #ffffff;
+            --text: #1f1f1f;
+            --muted: #6b655d;
+            --accent: #8c6d53;
+            --accent-dark: #6f543e;
+            --border: #e5dfd5;
+            --danger: #b42318;
+            --success: #067647;
+            --whatsapp: #25d366;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        html { scroll-behavior: smooth; }
+        body { background: var(--bg); color: var(--text); line-height: 1.6; }
+
+        /* Cabeçalho */
+        header {
+            background: rgba(248, 246, 242, 0.95);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 14px 20px;
+        }
+        .nav-container {
+            max-width: 1120px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .brand { text-decoration: none; color: var(--text); }
+        .brand h1 { font-size: 1.1rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+        .brand span { font-size: 0.72rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; display: block; }
+        nav { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
+        nav a { text-decoration: none; color: var(--muted); font-size: 0.92rem; transition: color 0.2s; display: inline-flex; align-items: center; }
+        nav a:hover { color: var(--accent); }
+        .nav-contato-grupo { display: inline-flex; align-items: center; gap: 8px; }
+        .icon-link {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text);
+        }
+        .icon-link:hover { border-color: var(--accent); color: var(--accent); }
+
+        /* Layout */
+        .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+        section { padding: 56px 0; }
+        .section-title { font-size: 1.65rem; font-weight: 500; margin-bottom: 6px; }
+        .section-subtitle { color: var(--muted); margin-bottom: 28px; font-size: 0.96rem; }
+
+        /* Destaque Inicial com fundo rotativo a cada 5 min */
+        .hero-wrap {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-top: 24px;
+            min-height: 430px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #231f1c;
+        }
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 1.4s ease;
+            transform: scale(1.02);
+        }
+        .hero-bg.active { opacity: 0.42; }
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(20,17,15,0.55) 0%, rgba(20,17,15,0.78) 100%);
+        }
+        .hero {
+            position: relative;
+            z-index: 2;
+            padding: 64px 28px;
+            text-align: center;
+            max-width: 740px;
+            margin: 0 auto;
+            color: #fff;
+        }
+        .hero .tag {
+            display: inline-block;
+            font-size: 0.78rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: #ead8c5;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        .hero h2 { font-size: 2.25rem; font-weight: 500; line-height: 1.22; margin-bottom: 16px; }
+        .hero p { color: #ece6de; font-size: 1.04rem; margin-bottom: 26px; }
+        .hero-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+
+        /* Botões */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 6px;
+            font-size: 0.94rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+        .btn:hover { background: var(--accent-dark); }
+        .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+        .btn-outline:hover { background: var(--surface); }
+        .hero .btn-outline { color: #fff; border-color: rgba(255,255,255,0.45); }
+        .hero .btn-outline:hover { background: rgba(255,255,255,0.12); }
+        .btn-danger { background: var(--danger); padding: 7px 12px; font-size: 0.84rem; }
+        .btn-small { padding: 7px 12px; font-size: 0.84rem; }
+        .btn-whatsapp { background: var(--whatsapp); color: #fff; }
+        .btn-whatsapp:hover { background: #1ebe5b; }
+
+        /* Grade de Projetos */
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 22px; }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+        .card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.07); }
+        .card img { width: 100%; height: 220px; object-fit: cover; display: block; background: #e9e4dc; }
+        .card-body { padding: 20px; flex: 1; display: flex; flex-direction: column; }
+        .card-meta { font-size: 0.74rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+        .card h3 { font-size: 1.12rem; margin: 6px 0 8px; font-weight: 600; }
+        .card p { font-size: 0.9rem; color: var(--muted); flex: 1; }
+        .card-link { margin-top: 14px; font-size: 0.86rem; font-weight: 600; color: var(--accent); }
+
+        /* Caixas e Formulários */
+        .form-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 28px;
+            max-width: 760px;
+        }
+        .form-group { margin-bottom: 16px; }
+        label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; }
+        input, select, textarea {
+            width: 100%;
+            padding: 11px 13px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            background: #fff;
+            color: var(--text);
+        }
+        input[type="file"] { padding: 9px; background: var(--bg); }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+        textarea { resize: vertical; min-height: 95px; }
+
+        /* Editor estilo Word */
+        .editor-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            background: #f3ede4;
+            padding: 8px;
+            border: 1px solid var(--border);
+            border-bottom: none;
+            border-radius: 6px 6px 0 0;
+        }
+        .editor-toolbar button {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 5px 10px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            color: var(--text);
+        }
+        .editor-area {
+            min-height: 150px;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 0 0 6px 6px;
+            background: #fff;
+            outline: none;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* Modal de Detalhes */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+            z-index: 300;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-content {
+            background: var(--surface);
+            border-radius: 12px;
+            max-width: 780px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        .modal-close {
+            position: sticky;
+            top: 12px;
+            float: right;
+            margin: 12px;
+            background: rgba(255,255,255,0.92);
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            z-index: 10;
+        }
+        .modal-content img { width: 100%; max-height: 380px; object-fit: cover; display: block; }
+        .modal-body { padding: 28px; }
+
+        /* Avisos e Admin */
+        .alert { padding: 12px 16px; border-radius: 6px; margin-bottom: 16px; font-size: 0.9rem; display: none; }
+        .alert.show { display: block; }
+        .alert-success { background: #ecfdf3; color: var(--success); border: 1px solid #abefc6; }
+        .alert-error { background: #fef3f2; color: var(--danger); border: 1px solid #fecdca; }
+        .hidden { display: none !important; }
+        .admin-tabs { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+        .tab-btn { background: transparent; border: 1px solid transparent; padding: 9px 14px; border-radius: 6px; cursor: pointer; font-size: 0.9rem; color: var(--muted); }
+        .tab-btn.active { background: var(--surface); border-color: var(--border); color: var(--text); font-weight: 600; }
+        .admin-item { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 18px; margin-bottom: 12px; }
+        .admin-item-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+        .badge { display: inline-block; font-size: 0.74rem; padding: 3px 9px; border-radius: 999px; background: #f3ede4; color: var(--accent-dark); font-weight: 600; }
+        .badge-ok { background: #ecfdf3; color: var(--success); }
+        .badge-pendente { background: #fffaeb; color: #b54708; }
+        .pergunta-builder-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+        .resp-foto-preview { max-width: 240px; border-radius: 8px; margin-top: 6px; display: block; border: 1px solid var(--border); }
+
+        .whats-float {
+            position: fixed; bottom: 20px; right: 20px; background: var(--whatsapp); color: #fff;
+            width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center;
+            justify-content: center; text-decoration: none; font-size: 1.5rem;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.2); z-index: 150;
+        }
+        footer { border-top: 1px solid var(--border); padding: 32px 20px; text-align: center; color: var(--muted); font-size: 0.88rem; margin-top: 40px; }
+        .social-links { display: flex; justify-content: center; gap: 18px; margin-bottom: 12px; flex-wrap: wrap; }
+        .social-links a { color: var(--text); text-decoration: none; font-weight: 600; }
+
+        @media (max-width: 640px) {
+            .hero h2 { font-size: 1.7rem; }
+            .hero-wrap { min-height: 370px; }
+            .form-box, .modal-body { padding: 20px; }
+            nav { gap: 12px; }
+            .admin-tabs { flex-direction: column; }
+            .tab-btn { text-align: left; }
+            .btn { width: 100%; }
+            .hero-actions { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="nav-container">
+            <a href="#inicio" class="brand" onclick="mostrarSite()">
+                <h1>Thais Andrade</h1>
+                <span>Arquitetura e Interiores • Poá - SP</span>
+            </a>
+            <nav>
+                <a href="#projetos" onclick="mostrarSite()">Projetos</a>
+                <span class="nav-contato-grupo">
+                    <a href="#contato" onclick="mostrarSite()">Fale Conosco</a>
+                    <a href="https://instagram.com/thais.arq.andrade" target="_blank" rel="noopener" class="icon-link" title="Instagram @thais.arq.andrade" aria-label="Instagram">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                        </svg>
+                    </a>
+                </span>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ================= 1. SITE PÚBLICO ================= -->
+    <main id="site-publico">
+        <div class="container">
+            <div id="inicio" class="hero-wrap">
+                <div id="hero-camadas"></div>
+                <div class="hero-overlay"></div>
+                <section class="hero">
+                    <span class="tag">Poá — São Paulo</span>
+                    <h2>Espaços pensados para a sua rotina, com beleza e praticidade.</h2>
+                    <p>Projetos residenciais, comerciais e design de interiores assinados por Thais Andrade. Do primeiro rascunho à entrega das chaves.</p>
+                    <div class="hero-actions">
+                        <a href="#projetos" class="btn">Ver Projetos</a>
+                        <a href="https://wa.me/5511976934786?text=Ol%C3%A1%20Thais%2C%20vim%20pelo%20site%20e%20gostaria%20de%20conversar%20sobre%20um%20projeto!" target="_blank" rel="noopener" class="btn btn-whatsapp">Chamar no WhatsApp</a>
+                    </div>
+                </section>
+            </div>
+
+            <section id="projetos">
+                <h2 class="section-title">Projetos</h2>
+                <p class="section-subtitle">Clique em qualquer projeto abaixo para ver mais fotos e detalhes.</p>
+                <div id="lista-projetos-publico" class="grid">
+                    <p style="color: var(--muted);">Carregando projetos...</p>
+                </div>
+            </section>
+
+            <section id="contato">
+                <h2 class="section-title">Fale Conosco</h2>
+                <p class="section-subtitle">Envie uma mensagem para tirar dúvidas, pedir orçamento ou agendar uma conversa.</p>
+                <div class="form-box">
+                    <div id="contato-alert" class="alert"></div>
+                    <form id="form-contato">
+                        <div class="form-group">
+                            <label for="contato-nome">Seu nome *</label>
+                            <input type="text" id="contato-nome" placeholder="Ex: João Silva" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="contato-info">Seu WhatsApp ou e-mail *</label>
+                            <input type="text" id="contato-info" placeholder="(11) 99999-9999" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="contato-msg">Como posso ajudar? *</label>
+                            <textarea id="contato-msg" placeholder="Conte um pouco sobre o seu espaço ou ideia..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn">Enviar Mensagem</button>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- ================= 2. FORMULÁRIO EXCLUSIVO DO CLIENTE (#f=CODIGO) ================= -->
+    <main id="tela-formulario-cliente" class="hidden">
+        <div class="container" style="padding: 48px 20px; max-width: 720px;">
+            <div class="form-box">
+                <span class="badge" style="margin-bottom: 10px;">Questionário exclusivo</span>
+                <h2 id="cli-form-titulo" style="margin-bottom: 6px;">Carregando...</h2>
+                <p id="cli-form-saudacao" style="color: var(--muted); font-size: 0.95rem; margin-bottom: 22px;"></p>
+                <div id="cli-form-alert" class="alert"></div>
+                <form id="form-responder-cliente" class="hidden">
+                    <div id="cli-campos-perguntas"></div>
+                    <button type="submit" class="btn" style="width: 100%; margin-top: 8px;">Enviar Minhas Respostas</button>
+                </form>
+                <div id="cli-form-finalizado" class="hidden" style="text-align: center; padding: 20px 0;">
+                    <h3 style="color: var(--success); margin-bottom: 8px;">Respostas enviadas!</h3>
+                    <p style="color: var(--muted); margin-bottom: 18px;">Muito obrigada! A Thais já recebeu tudo e vai analisar com carinho para o seu projeto.</p>
+                    <a href="https://wa.me/5511976934786" target="_blank" class="btn btn-whatsapp">Falar com a Thais no WhatsApp</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ================= 3. TELA DE ENTRADA DA ARQUITETA (#admin) ================= -->
+    <main id="tela-login" class="hidden">
+        <div class="container" style="padding: 72px 20px; max-width: 440px;">
+            <div class="form-box">
+                <h2 style="margin-bottom: 6px;">Área da Arquiteta</h2>
+                <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 20px;">Entre com seu e-mail e senha para gerenciar o site.</p>
+                <div id="login-alert" class="alert alert-error"></div>
+                <form id="form-login">
+                    <div class="form-group">
+                        <label for="login-email">E-mail</label>
+                        <input type="email" id="login-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-senha">Senha</label>
+                        <input type="password" id="login-senha" required>
+                    </div>
+                    <button type="submit" class="btn" style="width: 100%;">Entrar</button>
+                </form>
+                <button class="btn btn-outline" style="width: 100%; margin-top: 10px;" onclick="window.location.hash='#inicio'">Voltar ao Site</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- ================= 4. PAINEL DA ARQUITETA ================= -->
+    <main id="painel-admin" class="hidden">
+        <div class="container" style="padding: 36px 20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:22px;">
+                <div>
+                    <h2 class="section-title" style="margin:0;">Painel da Thais</h2>
+                    <p style="color:var(--muted); font-size:0.9rem;">Crie links exclusivos, publique projetos e gerencie as fotos do fundo.</p>
+                </div>
+                <button class="btn btn-outline btn-small" onclick="fazerLogout()">Sair</button>
+            </div>
+
+            <div class="admin-tabs">
+                <button class="tab-btn active" onclick="abrirAba('formularios', this)">Questionários dos Clientes</button>
+                <button class="tab-btn" onclick="abrirAba('projetos-admin', this)">Meus Projetos</button>
+                <button class="tab-btn" onclick="abrirAba('fundo-admin', this)">Fotos do Fundo (5 min)</button>
+                <button class="tab-btn" onclick="abrirAba('mensagens', this)">Mensagens Recebidas</button>
+            </div>
+
+            <!-- ABA 1: FORMULÁRIOS EXCLUSIVOS POR CLIENTE -->
+            <div id="aba-formularios" class="aba-conteudo">
+                <div class="form-box" style="max-width:100%; margin-bottom:26px;">
+                    <h3 style="margin-bottom:6px;">Criar novo link para um cliente</h3>
+                    <p style="color:var(--muted); font-size:0.88rem; margin-bottom:18px;">Você pode criar perguntas de texto ou de envio de foto/arquivo (planta, terreno, referência).</p>
+                    <form id="form-criar-link-cliente">
+                        <div class="form-group">
+                            <label>Nome do cliente *</label>
+                            <input type="text" id="novo-cli-nome" placeholder="Ex: Maria Souza (Apto Vila Carrão)" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Título que o cliente verá *</label>
+                            <input type="text" id="novo-cli-titulo" value="Questionário Inicial do Seu Projeto" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Recado opcional para o cliente</label>
+                            <input type="text" id="novo-cli-desc" placeholder="Ex: Oi Maria! Responda com calma e envie fotos se tiver.">
+                        </div>
+
+                        <label style="margin-top: 12px;">Perguntas exclusivas para este cliente:</label>
+                        <div id="builder-perguntas" style="margin-bottom: 12px;"></div>
+                        <button type="button" class="btn btn-outline btn-small" onclick="adicionarLinhaPergunta()">+ Adicionar pergunta</button>
+
+                        <div style="margin-top: 20px;">
+                            <button type="submit" class="btn">Gerar Link Exclusivo</button>
+                        </div>
+                    </form>
+                </div>
+
+                <h3 style="margin-bottom: 12px;">Links enviados e respostas</h3>
+                <div id="lista-formularios-admin"></div>
+            </div>
+
+            <!-- ABA 2: PROJETOS -->
+            <div id="aba-projetos-admin" class="aba-conteudo hidden">
+                <div class="form-box" style="max-width:100%; margin-bottom:26px;">
+                    <h3 style="margin-bottom:14px;">Publicar novo projeto no site</h3>
+                    <form id="form-novo-projeto">
+                        <div class="form-group">
+                            <label>Título do projeto *</label>
+                            <input type="text" id="proj-titulo" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Tipo de projeto *</label>
+                            <select id="proj-categoria">
+                                <option>Residencial</option>
+                                <option>Interiores</option>
+                                <option>Comercial</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Ano</label>
+                            <input type="number" id="proj-ano" value="2026">
+                        </div>
+                        <div class="form-group">
+                            <label>Endereço da foto principal (URL) *</label>
+                            <input type="url" id="proj-img" placeholder="https://..." required>
+                        </div>
+                        <div class="form-group">
+                            <label>Resumo curto</label>
+                            <input type="text" id="proj-desc">
+                        </div>
+                        <div class="form-group">
+                            <label>Texto completo (estilo Word)</label>
+                            <div class="editor-toolbar">
+                                <button type="button" onclick="formatarTexto('bold')"><b>Negrito</b></button>
+                                <button type="button" onclick="formatarTexto('italic')"><i>Itálico</i></button>
+                                <button type="button" onclick="formatarTexto('underline')"><u>Sublinhado</u></button>
+                                <button type="button" onclick="formatarTexto('formatBlock', 'h3')">Título</button>
+                                <button type="button" onclick="formatarTexto('insertUnorderedList')">• Lista</button>
+                            </div>
+                            <div id="proj-editor" class="editor-area" contenteditable="true"></div>
+                        </div>
+                        <button type="submit" class="btn">Publicar no Site</button>
+                    </form>
+                </div>
+                <div id="lista-projetos-admin"></div>
+            </div>
+
+            <!-- ABA 3: FOTOS DO FUNDO (5 MIN) -->
+            <div id="aba-fundo-admin" class="aba-conteudo hidden">
+                <div class="form-box" style="max-width:100%; margin-bottom:26px;">
+                    <h3 style="margin-bottom:6px;">Adicionar foto para o fundo rotativo</h3>
+                    <p style="color:var(--muted); font-size:0.88rem; margin-bottom:16px;">O site troca automaticamente entre essas fotos a cada 5 minutos.</p>
+                    <form id="form-novo-fundo">
+                        <div class="form-group">
+                            <label>Descrição curta (opcional)</label>
+                            <input type="text" id="fundo-titulo" placeholder="Ex: Fachada residência Poá">
+                        </div>
+                        <div class="form-group">
+                            <label>URL da foto *</label>
+                            <input type="url" id="fundo-img" placeholder="https://..." required>
+                        </div>
+                        <div class="form-group">
+                            <label>Ordem</label>
+                            <input type="number" id="fundo-ordem" value="1">
+                        </div>
+                        <button type="submit" class="btn">Adicionar ao Fundo</button>
+                    </form>
+                </div>
+                <div id="lista-fundo-admin"></div>
+            </div>
+
+            <!-- ABA 4: MENSAGENS -->
+            <div id="aba-mensagens" class="aba-conteudo hidden">
+                <div id="lista-mensagens-admin"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL DE DETALHES -->
+    <div id="modal-projeto" class="modal-overlay hidden" onclick="if(event.target === this) fecharModalProjeto()">
+        <div class="modal-content">
+            <button class="modal-close" onclick="fecharModalProjeto()" aria-label="Fechar">×</button>
+            <img id="modal-img" src="" alt="">
+            <div class="modal-body">
+                <div id="modal-meta" class="card-meta"></div>
+                <h2 id="modal-titulo" style="margin: 6px 0 14px;"></h2>
+                <div id="modal-conteudo" class="conteudo-rico"></div>
+                <div style="margin-top: 24px;">
+                    <a href="https://wa.me/5511976934786?text=Ol%C3%A1%20Thais%2C%20vi%20um%20projeto%20no%20seu%20site%20e%20gostaria%20de%20um%20or%C3%A7amento!" target="_blank" class="btn btn-whatsapp">Quero um projeto parecido</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <a class="whats-float" href="https://wa.me/5511976934786" target="_blank" rel="noopener" title="Falar no WhatsApp">💬</a>
+
+    <footer>
+        <div class="social-links">
+            <a href="https://instagram.com/thais.arq.andrade" target="_blank" rel="noopener">Instagram: @thais.arq.andrade</a>
+            <a href="https://wa.me/5511976934786" target="_blank" rel="noopener">WhatsApp: (11) 97693-4786</a>
+        </div>
+        <p>© 2026 Thais Andrade Arquitetura — Poá, SP.</p>
+    </footer>
+
+    <script>
+        const SUPABASE_URL = 'https://lnyblrjzkxrcnyzkddjp.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_Z205MCqwb6JQsN-LkBwPZQ_UEeEFCa3';
+        const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        let projetosCache = [];
+        let fundoTimer = null;
+
+        function verificarRota() {
+            const hash = window.location.hash || '';
+            if (hash === '#admin') abrirAreaAdmin();
+            else if (hash.startsWith('#f=')) abrirFormularioCliente(hash.replace('#f=', '').trim());
+            else mostrarSite();
+        }
+        window.addEventListener('hashchange', verificarRota);
+        window.addEventListener('DOMContentLoaded', () => {
+            carregarFundoHero();
+            carregarProjetosPublico();
+            adicionarLinhaPergunta('Qual é o principal objetivo da reforma ou obra?', 'paragrafo');
+            adicionarLinhaPergunta('Envie uma foto do espaço atual ou planta (se tiver)', 'arquivo');
+            verificarRota();
+        });
+
+        function esconderTudo() {
+            ['site-publico', 'tela-formulario-cliente', 'tela-login', 'painel-admin'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+        }
+        function mostrarSite() {
+            esconderTudo();
+            document.getElementById('site-publico').classList.remove('hidden');
+        }
+        function showAlert(id, msg, type = 'success') {
+            const el = document.getElementById(id);
+            el.textContent = msg;
+            el.className = `alert show alert-${type}`;
+            setTimeout(() => el.classList.remove('show'), 5000);
+        }
+
+        // ================= FUNDO ROTATIVO (A CADA 5 MINUTOS) =================
+        async function carregarFundoHero() {
+            const camadasEl = document.getElementById('hero-camadas');
+            const { data } = await db.from('fundo_hero').select('*').eq('ativo', true).order('ordem');
+            const fotos = (data && data.length) ? data : [
+                { imagem_url: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80' }
+            ];
+
+            camadasEl.innerHTML = fotos.map((f, i) =>
+                `<div class="hero-bg ${i === 0 ? 'active' : ''}" style="background-image:url('${f.imagem_url}')"></div>`
+            ).join('');
+
+            if (fundoTimer) clearInterval(fundoTimer);
+            if (fotos.length > 1) {
+                let atual = 0;
+                const cincoMinutosMs = 5 * 60 * 1000;
+                fundoTimer = setInterval(() => {
+                    const divs = camadasEl.querySelectorAll('.hero-bg');
+                    divs[atual]?.classList.remove('active');
+                    atual = (atual + 1) % divs.length;
+                    divs[atual]?.classList.add('active');
+                }, cincoMinutosMs);
+            }
+        }
+
+        // ================= PROJETOS =================
+        async function carregarProjetosPublico() {
+            const container = document.getElementById('lista-projetos-publico');
+            const { data, error } = await db.from('projetos').select('*').order('criado_em', { ascending: false });
+            if (error || !data || data.length === 0) {
+                container.innerHTML = '<p style="color:var(--muted);">Nenhum projeto publicado ainda.</p>';
+                return;
+            }
+            projetosCache = data;
+            container.innerHTML = data.map((p, idx) => `
+                <article class="card" onclick="abrirModalProjeto(${idx})">
+                    <img src="${p.imagem_url}" alt="${p.titulo}" loading="lazy">
+                    <div class="card-body">
+                        <div class="card-meta">${p.categoria}${p.ano ? ' • ' + p.ano : ''}</div>
+                        <h3>${p.titulo}</h3>
+                        <p>${p.descricao || ''}</p>
+                        <span class="card-link">Ver detalhes →</span>
+                    </div>
+                </article>
+            `).join('');
+        }
+        function abrirModalProjeto(idx) {
+            const p = projetosCache[idx];
+            if (!p) return;
+            document.getElementById('modal-img').src = p.imagem_url;
+            document.getElementById('modal-meta').textContent = `${p.categoria}${p.ano ? ' • ' + p.ano : ''}`;
+            document.getElementById('modal-titulo').textContent = p.titulo;
+            document.getElementById('modal-conteudo').innerHTML = p.conteudo_html || `<p>${p.descricao || ''}</p>`;
+            document.getElementById('modal-projeto').classList.remove('hidden');
+        }
+        function fecharModalProjeto() { document.getElementById('modal-projeto').classList.add('hidden'); }
+
+        // ================= FALE CONOSCO =================
+        document.getElementById('form-contato').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const { error } = await db.from('mensagens_contato').insert([{
+                nome: document.getElementById('contato-nome').value.trim(),
+                whatsapp_ou_email: document.getElementById('contato-info').value.trim(),
+                mensagem: document.getElementById('contato-msg').value.trim()
+            }]);
+            if (error) showAlert('contato-alert', 'Não foi possível enviar: ' + error.message, 'error');
+            else {
+                showAlert('contato-alert', 'Mensagem enviada! Em breve a Thais entra em contato.');
+                e.target.reset();
+            }
+        });
+
+        // ================= FORMULÁRIO DO CLIENTE (COM UPLOAD DE FOTO/ARQUIVO) =================
+        async function abrirFormularioCliente(codigo) {
+            esconderTudo();
+            document.getElementById('tela-formulario-cliente').classList.remove('hidden');
+            const tituloEl = document.getElementById('cli-form-titulo');
+            const saudacaoEl = document.getElementById('cli-form-saudacao');
+            const formEl = document.getElementById('form-responder-cliente');
+            const fimEl = document.getElementById('cli-form-finalizado');
+            formEl.classList.add('hidden');
+            fimEl.classList.add('hidden');
+
+            const { data, error } = await db.from('formularios_cliente').select('*').eq('codigo_link', codigo).single();
+            if (error || !data) {
+                tituloEl.textContent = 'Link não encontrado';
+                saudacaoEl.textContent = 'Verifique com a Thais se o link está correto.';
+                return;
+            }
+            tituloEl.textContent = data.titulo;
+            if (data.status === 'respondido') {
+                saudacaoEl.textContent = `Olá, ${data.nome_cliente}!`;
+                fimEl.classList.remove('hidden');
+                return;
+            }
+            saudacaoEl.textContent = data.descricao || `Olá, ${data.nome_cliente}! Responda abaixo para darmos andamento ao seu projeto.`;
+            document.getElementById('cli-campos-perguntas').innerHTML = (data.perguntas || []).map((q, i) => {
+                if (q.tipo === 'arquivo') {
+                    return `<div class="form-group">
+                        <label>${i + 1}. ${q.texto}</label>
+                        <input type="file" accept="image/*,.pdf" data-perg="${q.texto}" data-tipo="arquivo">
+                    </div>`;
+                }
+                if (q.tipo === 'paragrafo') {
+                    return `<div class="form-group"><label>${i + 1}. ${q.texto}</label><textarea data-perg="${q.texto}" required></textarea></div>`;
+                }
+                return `<div class="form-group"><label>${i + 1}. ${q.texto}</label><input type="text" data-perg="${q.texto}" required></div>`;
+            }).join('');
+
+            formEl.dataset.formId = data.id;
+            formEl.dataset.codigo = codigo;
+            formEl.classList.remove('hidden');
+        }
+
+        document.getElementById('form-responder-cliente').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formId = Number(e.target.dataset.formId);
+            const codigo = e.target.dataset.codigo;
+            const respostas = {};
+
+            for (const el of e.target.querySelectorAll('[data-perg]')) {
+                const pergunta = el.dataset.perg;
+                if (el.dataset.tipo === 'arquivo') {
+                    const file = el.files?.[0];
+                    if (file) {
+                        const ext = file.name.split('.').pop();
+                        const caminho = `${codigo}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+                        const { error: upErr } = await db.storage.from('briefing-uploads').upload(caminho, file);
+                        if (upErr) {
+                            showAlert('cli-form-alert', 'Erro ao enviar arquivo: ' + upErr.message, 'error');
+                            return;
+                        }
+                        const { data: pub } = db.storage.from('briefing-uploads').getPublicUrl(caminho);
+                        respostas[pergunta] = { arquivo_url: pub.publicUrl, nome_arquivo: file.name };
+                    } else {
+                        respostas[pergunta] = 'Nenhum arquivo enviado';
+                    }
+                } else {
+                    respostas[pergunta] = el.value.trim();
+                }
+            }
+
+            const { error } = await db.from('respostas_formulario').insert([{ formulario_id: formId, respostas }]);
+            if (error) showAlert('cli-form-alert', 'Erro ao enviar: ' + error.message, 'error');
+            else {
+                e.target.classList.add('hidden');
+                document.getElementById('cli-form-finalizado').classList.remove('hidden');
+            }
+        });
+
+        // ================= ÁREA DA ARQUITETA =================
+        async function abrirAreaAdmin() {
+            esconderTudo();
+            const { data: { session } } = await db.auth.getSession();
+            if (session) {
+                document.getElementById('painel-admin').classList.remove('hidden');
+                carregarDadosAdmin();
+            } else {
+                document.getElementById('tela-login').classList.remove('hidden');
+            }
+        }
+        document.getElementById('form-login').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const { error } = await db.auth.signInWithPassword({
+                email: document.getElementById('login-email').value.trim(),
+                password: document.getElementById('login-senha').value
+            });
+            if (error) showAlert('login-alert', 'E-mail ou senha incorretos.', 'error');
+            else abrirAreaAdmin();
+        });
+        async function fazerLogout() { await db.auth.signOut(); window.location.hash = '#inicio'; }
+
+        function abrirAba(nome, btn) {
+            document.querySelectorAll('.aba-conteudo').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById('aba-' + nome).classList.remove('hidden');
+            btn.classList.add('active');
+        }
+
+        function adicionarLinhaPergunta(texto = '', tipo = 'texto_curto') {
+            const div = document.createElement('div');
+            div.className = 'pergunta-builder-row';
+            div.innerHTML = `
+                <input type="text" class="b-texto" value="${texto}" placeholder="Digite a pergunta..." style="flex:1; min-width:200px;" required>
+                <select class="b-tipo" style="width:170px;">
+                    <option value="texto_curto" ${tipo === 'texto_curto' ? 'selected' : ''}>Resposta curta</option>
+                    <option value="paragrafo" ${tipo === 'paragrafo' ? 'selected' : ''}>Texto longo</option>
+                    <option value="arquivo" ${tipo === 'arquivo' ? 'selected' : ''}>Foto / Arquivo</option>
+                </select>
+                <button type="button" class="btn btn-danger" onclick="this.parentElement.remove()">Remover</button>
+            `;
+            document.getElementById('builder-perguntas').appendChild(div);
+        }
+
+        document.getElementById('form-criar-link-cliente').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const perguntas = [];
+            document.querySelectorAll('#builder-perguntas .pergunta-builder-row').forEach(row => {
+                const texto = row.querySelector('.b-texto').value.trim();
+                const tipo = row.querySelector('.b-tipo').value;
+                if (texto) perguntas.push({ texto, tipo });
+            });
+            if (!perguntas.length) return alert('Adicione pelo menos uma pergunta.');
+
+            const codigo_link = Math.random().toString(36).substring(2, 8);
+            const { error } = await db.from('formularios_cliente').insert([{
+                codigo_link,
+                nome_cliente: document.getElementById('novo-cli-nome').value.trim(),
+                titulo: document.getElementById('novo-cli-titulo').value.trim(),
+                descricao: document.getElementById('novo-cli-desc').value.trim(),
+                perguntas
+            }]);
+            if (error) return alert('Erro ao criar link: ' + error.message);
+
+            const link = window.location.origin + window.location.pathname + '#f=' + codigo_link;
+            navigator.clipboard?.writeText(link);
+            alert('Link criado e copiado!\n\n' + link);
+            e.target.reset();
+            carregarDadosAdmin();
+        });
+
+        function formatarTexto(cmd, valor = null) {
+            document.execCommand(cmd, false, valor);
+            document.getElementById('proj-editor').focus();
+        }
+
+        document.getElementById('form-novo-projeto').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const { error } = await db.from('projetos').insert([{
+                titulo: document.getElementById('proj-titulo').value.trim(),
+                categoria: document.getElementById('proj-categoria').value,
+                ano: parseInt(document.getElementById('proj-ano').value) || null,
+                imagem_url: document.getElementById('proj-img').value.trim(),
+                descricao: document.getElementById('proj-desc').value.trim(),
+                conteudo_html: document.getElementById('proj-editor').innerHTML.trim()
+            }]);
+            if (error) return alert('Erro ao publicar: ' + error.message);
+            e.target.reset();
+            document.getElementById('proj-editor').innerHTML = '';
+            carregarDadosAdmin();
+            carregarProjetosPublico();
+            alert('Projeto publicado!');
+        });
+
+        document.getElementById('form-novo-fundo').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const { error } = await db.from('fundo_hero').insert([{
+                titulo: document.getElementById('fundo-titulo').value.trim() || null,
+                imagem_url: document.getElementById('fundo-img').value.trim(),
+                ordem: parseInt(document.getElementById('fundo-ordem').value) || 1
+            }]);
+            if (error) return alert('Erro ao salvar foto: ' + error.message);
+            e.target.reset();
+            carregarDadosAdmin();
+            carregarFundoHero();
+            alert('Foto adicionada ao fundo rotativo!');
+        });
+
+        function renderizarValorResposta(v) {
+            if (v && typeof v === 'object' && v.arquivo_url) {
+                const ehImagem = /\.(jpe?g|png|webp|gif)$/i.test(v.nome_arquivo || v.arquivo_url);
+                return `<div>
+                    <a href="${v.arquivo_url}" target="_blank" rel="noopener">Abrir arquivo: ${v.nome_arquivo || 'anexo'}</a>
+                    ${ehImagem ? `<img src="${v.arquivo_url}" class="resp-foto-preview" alt="Foto enviada pelo cliente">` : ''}
+                </div>`;
+            }
+            return `<span>${v ?? '-'}</span>`;
+        }
+
+        async function carregarDadosAdmin() {
+            const { data: forms } = await db.from('formularios_cliente').select('*, respostas_formulario(*)').order('criado_em', { ascending: false });
+            document.getElementById('lista-formularios-admin').innerHTML = (forms && forms.length) ? forms.map(f => {
+                const link = window.location.origin + window.location.pathname + '#f=' + f.codigo_link;
+                const resp = (f.respostas_formulario && f.respostas_formulario[0]) ? f.respostas_formulario[0].respostas : null;
+                return `
+                <div class="admin-item">
+                    <div class="admin-item-header">
+                        <div>
+                            <strong>${f.nome_cliente}</strong>
+                            <span class="badge ${f.status === 'respondido' ? 'badge-ok' : 'badge-pendente'}" style="margin-left:6px;">
+                                ${f.status === 'respondido' ? 'Respondido' : 'Aguardando cliente'}
+                            </span>
+                        </div>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button class="btn btn-outline btn-small" onclick="navigator.clipboard.writeText('${link}'); alert('Link copiado!')">Copiar Link</button>
+                            <button class="btn btn-danger" onclick="deletarItem('formularios_cliente', ${f.id})">Excluir</button>
+                        </div>
+                    </div>
+                    <p style="font-size:0.86rem; color:var(--muted); margin-bottom:8px;">${f.titulo}</p>
+                    ${resp ? `<div style="background:var(--bg); padding:12px; border-radius:6px; font-size:0.9rem;">
+                        ${Object.entries(resp).map(([k, v]) => `<div style="margin-bottom:8px;"><strong>${k}:</strong> ${renderizarValorResposta(v)}</div>`).join('')}
+                    </div>` : ''}
+                </div>`;
+            }).join('') : '<p style="color:var(--muted);">Nenhum link criado ainda.</p>';
+
+            const { data: projs } = await db.from('projetos').select('*').order('criado_em', { ascending: false });
+            document.getElementById('lista-projetos-admin').innerHTML = (projs || []).map(p => `
+                <div class="admin-item" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                    <div><strong>${p.titulo}</strong> <span class="badge">${p.categoria}</span></div>
+                    <button class="btn btn-danger" onclick="deletarItem('projetos', ${p.id})">Excluir</button>
+                </div>
+            `).join('');
+
+            const { data: fundos } = await db.from('fundo_hero').select('*').order('ordem');
+            document.getElementById('lista-fundo-admin').innerHTML = (fundos || []).map(f => `
+                <div class="admin-item" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <img src="${f.imagem_url}" alt="" style="width:84px; height:52px; object-fit:cover; border-radius:6px;">
+                        <div><strong>#${f.ordem}</strong> ${f.titulo || 'Foto de fundo'}</div>
+                    </div>
+                    <button class="btn btn-danger" onclick="deletarItem('fundo_hero', ${f.id})">Excluir</button>
+                </div>
+            `).join('');
+
+            const { data: msgs } = await db.from('mensagens_contato').select('*').order('criado_em', { ascending: false });
+            document.getElementById('lista-mensagens-admin').innerHTML = (msgs && msgs.length) ? msgs.map(m => `
+                <div class="admin-item">
+                    <div class="admin-item-header">
+                        <strong>${m.nome} — <span style="color:var(--muted); font-weight:400;">${m.whatsapp_ou_email}</span></strong>
+                        <span class="badge">${new Date(m.criado_em).toLocaleDateString('pt-BR')}</span>
+                    </div>
+                    <p style="font-size:0.92rem; margin-bottom:10px;">${m.mensagem}</p>
+                    <button class="btn btn-danger" onclick="deletarItem('mensagens_contato', ${m.id})">Excluir</button>
+                </div>
+            `).join('') : '<p style="color:var(--muted);">Nenhuma mensagem recebida ainda.</p>';
+        }
+
+        async function deletarItem(tabela, id) {
+            if (!confirm('Tem certeza que deseja excluir?')) return;
+            await db.from(tabela).delete().eq('id', id);
+            carregarDadosAdmin();
+            carregarProjetosPublico();
+            carregarFundoHero();
+        }
+    </script>
+</body>
+</html>
